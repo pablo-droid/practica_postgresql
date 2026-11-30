@@ -2,9 +2,13 @@
 
 1. Create un archivo para las variables de entorno llamado `.env`.
 
-2. Dentro de `.env` especifica el puerto y el path para la conexion, tal que asi:
+2. Dentro de `.env` especifica las variables de conexion, tal que asi:
 
 ```env
 PORT=3001
-URI=mongodb://127.0.0.1:27017/mongoose_test
+DB_USER=postgres
+DB_HOST=127.0.0.1
+DB_DATABASE=services_and_products
+DB_PASSWORD=123456
+DB_PORT=5432
 ```
