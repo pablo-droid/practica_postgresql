@@ -1,6 +1,12 @@
 import { Product } from "../models/model-product.js";
 import { handleServerError } from "./controllers-common.js";
 
+/**
+ * `GET /products` — lists every product.
+ * @param {import("express").Request} req - Express request (unused).
+ * @param {import("express").Response} res - Express response.
+ * @returns {Promise<void>} Responds `200` with `{ ok: true, data: Product[] }`.
+ */
 export const getProducts = async (req, res) => {
     try {
         const queryProducts = await Product.find();
@@ -13,6 +19,12 @@ export const getProducts = async (req, res) => {
     }
 };
 
+/**
+ * `GET /products/:id` — retrieves a product by its identifier.
+ * @param {import("express").Request} req - Express request with `params.id`.
+ * @param {import("express").Response} res - Express response.
+ * @returns {Promise<void>} Responds `200` with the product, or `404` if it does not exist.
+ */
 export const getProductById = async (req, res) => {
     try {
         const id = req.params.id;
@@ -33,6 +45,12 @@ export const getProductById = async (req, res) => {
     }
 };
 
+/**
+ * `POST /products` — creates a product from the request body.
+ * @param {import("express").Request} req - Express request with `body.name`, `body.description` and `body.price`.
+ * @param {import("express").Response} res - Express response.
+ * @returns {Promise<void>} Responds `201` with the created product, or `409` if the name already exists.
+ */
 export const postProduct = async (req, res) => {
     try {
         const queryProduct = await Product.findOne(req.body.name);
@@ -53,6 +71,12 @@ export const postProduct = async (req, res) => {
     }
 };
 
+/**
+ * `PUT /products/:id` — replaces the mutable fields of a product.
+ * @param {import("express").Request} req - Express request with `params.id` and `body.name`, `body.description`, `body.price`.
+ * @param {import("express").Response} res - Express response.
+ * @returns {Promise<void>} Responds `200` with the updated product, or `404` if it does not exist.
+ */
 export const putProduct = async (req, res) => {
     try {
         const id = req.params.id;
@@ -73,6 +97,12 @@ export const putProduct = async (req, res) => {
     }
 };
 
+/**
+ * `DELETE /products/:id` — deletes a product.
+ * @param {import("express").Request} req - Express request with `params.id`.
+ * @param {import("express").Response} res - Express response.
+ * @returns {Promise<void>} Responds `200` with the deleted product, or `404` if it does not exist.
+ */
 export const deleteProduct = async (req, res) => {
     try {
         const id = req.params.id;

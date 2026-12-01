@@ -1,6 +1,12 @@
 import { Service } from "../models/model-service.js";
 import { handleServerError } from "./controllers-common.js";
 
+/**
+ * `GET /services` — lists every service.
+ * @param {import("express").Request} req - Express request (unused).
+ * @param {import("express").Response} res - Express response.
+ * @returns {Promise<void>} Responds `200` with `{ ok: true, data: Service[] }`.
+ */
 export const getServices = async (req, res) => {
     try {
         const queryService = await Service.find();
@@ -13,6 +19,12 @@ export const getServices = async (req, res) => {
     }
 };
 
+/**
+ * `GET /services/:id` — retrieves a service by its identifier.
+ * @param {import("express").Request} req - Express request with `params.id`.
+ * @param {import("express").Response} res - Express response.
+ * @returns {Promise<void>} Responds `200` with the service, or `404` if it does not exist.
+ */
 export const getServiceById = async (req, res) => {
     try {
         const id = req.params.id;
@@ -33,6 +45,12 @@ export const getServiceById = async (req, res) => {
     }
 };
 
+/**
+ * `POST /services` — creates a service from the request body.
+ * @param {import("express").Request} req - Express request with `body.name` and `body.description`.
+ * @param {import("express").Response} res - Express response.
+ * @returns {Promise<void>} Responds `201` with the created service, or `409` if the name already exists.
+ */
 export const postService = async (req, res) => {
     try {
         const queryService = await Service.findOne(req.body.name);
@@ -53,6 +71,12 @@ export const postService = async (req, res) => {
     }
 };
 
+/**
+ * `PUT /services/:id` — replaces the mutable fields of a service.
+ * @param {import("express").Request} req - Express request with `params.id` and `body.name`, `body.description`.
+ * @param {import("express").Response} res - Express response.
+ * @returns {Promise<void>} Responds `200` with the updated service, or `404` if it does not exist.
+ */
 export const putService = async (req, res) => {
     try {
         const id = req.params.id;
@@ -73,6 +97,12 @@ export const putService = async (req, res) => {
     }
 };
 
+/**
+ * `DELETE /services/:id` — deletes a service.
+ * @param {import("express").Request} req - Express request with `params.id`.
+ * @param {import("express").Response} res - Express response.
+ * @returns {Promise<void>} Responds `200` with the deleted service, or `404` if it does not exist.
+ */
 export const deleteService = async (req, res) => {
     try {
         const id = req.params.id;

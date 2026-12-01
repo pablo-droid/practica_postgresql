@@ -1,19 +1,37 @@
-import express from "express"
+import express from "express";
 import "dotenv/config";
 import helmet from "helmet";
-import routerService from "./routes/routes-service.js"
-import routerProduct from "./routes/routes-product.js"
+import cors from "cors";
+import swaggerUi from "swagger-ui-express";
+import { corsOptions } from "./config/cors.config.js";
+import { API_VERSION, swaggerSpec } from "./config/swagger.config.js";
+import routerService from "./routes/routes-service.js";
+import routerProduct from "./routes/routes-product.js";
 
 const app = express();
-app.use(helmet());
-
 const PORT = process.env.PORT || 3000;
 
-app.use(express.urlencoded())
+/* Cross-Origin Resource Sharing must run before the rest of the middleware. */
+app.use(cors(corsOptions));
+
+/* Interactive OpenAPI documentation. CSP is disabled only for these routes. */
+app.get("/api-docs.json", (req, res) => res.json(swaggerSpec));
+app.use(
+    "/api-docs",
+    helmet({ contentSecurityPolicy: false }),
+    swaggerUi.serve,
+    swaggerUi.setup(swaggerSpec)
+);
+
+app.use(helmet());
+app.use(express.urlencoded());
 app.use(express.json());
-app.use("/", routerService);
-app.use("/", routerProduct);
+
+/* Versioned API: every resource lives under /api/<version>. */
+app.use(`/api/${API_VERSION}`, routerService);
+app.use(`/api/${API_VERSION}`, routerProduct);
 
 app.listen(PORT, () => {
     console.log(`server running on port: ${PORT}`);
+    console.log(`docs available at http://localhost:${PORT}/api-docs`);
 });
