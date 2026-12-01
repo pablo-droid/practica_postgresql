@@ -36,7 +36,11 @@ export const swaggerSpec = swaggerJSDoc({
                 "All endpoints are versioned under `/api/v1`.",
         },
         servers: [
-            { url: `/api/${API_VERSION}`, description: `Version ${API_VERSION}` },
+            {
+                url: `https://practica-postgresql-twwa.onrender.com/api/${API_VERSION}`,
+                description: `Produccion en Render (version ${API_VERSION})`,
+            },
+            { url: `/api/${API_VERSION}`, description: `Servidor actual (version ${API_VERSION})` },
         ],
         tags: [
             { name: "Products", description: "Product management" },

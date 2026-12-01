@@ -1,3 +1,15 @@
+# Services & Products API
+
+> ### API desplegada
+> **Base URL:** https://practica-postgresql-twwa.onrender.com/api/v1
+>
+> **Documentacion interactiva:** https://practica-postgresql-twwa.onrender.com/api-docs
+>
+> Hosting: **Render** · Base de datos: **Supabase (PostgreSQL)**
+>
+> La primera peticion puede tardar ~50 s si la instancia gratuita de Render esta
+> dormida; las siguientes responden con normalidad.
+
 ## Variables de Entorno
 
 1. Crea un archivo para las variables de entorno llamado `.env`.
@@ -23,8 +35,10 @@ para consumir la API (`*` permite cualquiera). Si se omite, se usan
 La API se documenta con JSDoc + OpenAPI 3 (`swagger-jsdoc`) y se sirve con
 `swagger-ui-express`:
 
-- UI interactiva: `http://localhost:<PORT>/api-docs`
-- Especificacion JSON: `http://localhost:<PORT>/api-docs.json`
+- UI interactiva (Render): https://practica-postgresql-twwa.onrender.com/api-docs
+- Especificacion JSON (Render): https://practica-postgresql-twwa.onrender.com/api-docs.json
+- UI interactiva (local): `http://localhost:<PORT>/api-docs`
+- Especificacion JSON (local): `http://localhost:<PORT>/api-docs.json`
 
 Las anotaciones `@openapi` viven en `src/routes/*.js` y los `schemas`/`responses`
 reutilizables en `src/docs/schemas.js`.
@@ -40,3 +54,10 @@ Al agregar cambios incompatibles se debe:
 
 `DOC_VERSION` es la version del contrato documentado; `API_VERSION` es la
 version expuesta en la URL.
+
+## Coleccion de Postman
+
+`docs/postman/services-products.postman_collection.json` contiene la coleccion
+(Postman v2.1) con los 10 endpoints de productos y servicios. Importala en
+Postman y ajusta la variable `baseUrl` si necesitas apuntar a otro entorno
+(por defecto usa la API desplegada en Render).
