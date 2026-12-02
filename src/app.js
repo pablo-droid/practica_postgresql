@@ -14,18 +14,22 @@ const PORT = process.env.PORT || 3000;
 /* Cross-Origin Resource Sharing must run before the rest of the middleware. */
 app.use(cors(corsOptions));
 
-/* Interactive OpenAPI documentation. CSP is disabled only for these routes. */
-app.get("/api-docs.json", (req, res) => res.json(swaggerSpec));
-app.use(
-    "/api-docs",
-    helmet({ contentSecurityPolicy: false }),
-    swaggerUi.serve,
-    swaggerUi.setup(swaggerSpec)
-);
-
+/* Security headers for every route. */
 app.use(helmet());
 app.use(express.urlencoded());
 app.use(express.json());
+
+/* Interactive OpenAPI documentation. CSP is dropped only for these routes. */
+app.get("/api-docs.json", (req, res) => res.json(swaggerSpec));
+app.use(
+    "/api-docs",
+    (req, res, next) => {
+        res.removeHeader("Content-Security-Policy");
+        next();
+    },
+    swaggerUi.serve,
+    swaggerUi.setup(swaggerSpec)
+);
 
 /* Versioned API: every resource lives under /api/<version>. */
 app.use(`/api/${API_VERSION}`, routerService);

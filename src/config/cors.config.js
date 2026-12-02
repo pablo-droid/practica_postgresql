@@ -11,21 +11,10 @@ const allowedOrigins = (process.env.CORS_ORIGINS ?? DEFAULT_ORIGINS.join(","))
     .filter(Boolean);
 
 /**
- * CORS options shared by every route of the API.
+ * Origin whitelist shared by every route of the API.
  * @see https://www.npmjs.com/package/cors#configuration-options
  * @type {import("cors").CorsOptions}
  */
 export const corsOptions = {
-    origin(origin, callback) {
-        if (!origin || allowedOrigins.includes("*") || allowedOrigins.includes(origin)) {
-            return callback(null, true);
-        }
-        return callback(new Error(`Origin ${origin} is not allowed by CORS.`));
-    },
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-    exposedHeaders: ["Content-Length"],
-    credentials: true,
-    maxAge: 86_400,
-    optionsSuccessStatus: 204,
+    origin: allowedOrigins,
 };
