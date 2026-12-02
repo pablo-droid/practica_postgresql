@@ -1,5 +1,4 @@
 import { Product } from "../models/model-product.js";
-import { handleServerError } from "./controllers-common.js";
 
 /**
  * `GET /products` — lists every product.
@@ -7,7 +6,7 @@ import { handleServerError } from "./controllers-common.js";
  * @param {import("express").Response} res - Express response.
  * @returns {Promise<void>} Responds `200` with `{ ok: true, data: Product[] }`.
  */
-export const getProducts = async (req, res) => {
+export const getProducts = async (req, res, next) => {
     try {
         const queryProducts = await Product.find();
         res.status(200).json({
@@ -15,7 +14,7 @@ export const getProducts = async (req, res) => {
             data: queryProducts
         });
     } catch (error) {
-        handleServerError(error, res);
+        next(error);
     }
 };
 
@@ -25,7 +24,7 @@ export const getProducts = async (req, res) => {
  * @param {import("express").Response} res - Express response.
  * @returns {Promise<void>} Responds `200` with the product, or `404` if it does not exist.
  */
-export const getProductById = async (req, res) => {
+export const getProductById = async (req, res, next) => {
     try {
         const id = req.params.id;
         const queryProduct = await Product.findById(id);
@@ -35,13 +34,12 @@ export const getProductById = async (req, res) => {
                 data: queryProduct
             });
         } else {
-            res.status(404).json({
-                ok: false,
-                msg: `Nothing found with id: ${id}`
-            });
+            const error = new Error(`Nothing found with id: ${id}`);
+            error.status = 404;
+            throw error;
         }
     } catch (error) {
-        handleServerError(error, res);
+        next(error);
     }
 };
 
@@ -51,14 +49,13 @@ export const getProductById = async (req, res) => {
  * @param {import("express").Response} res - Express response.
  * @returns {Promise<void>} Responds `201` with the created product, or `409` if the name already exists.
  */
-export const postProduct = async (req, res) => {
+export const postProduct = async (req, res, next) => {
     try {
         const queryProduct = await Product.findOne(req.body.name);
         if (queryProduct) {
-            res.status(409).json({
-                ok: false,
-                msg: "Product already exists."
-            });
+            const error = new Error("Product already exists.");
+            error.status = 409;
+            throw error;
         } else {
             const newProduct = await Product.create(req.body.name, req.body.description, req.body.price);
             res.status(201).json({
@@ -67,7 +64,7 @@ export const postProduct = async (req, res) => {
             });
         }
     } catch (error) {
-        handleServerError(error, res);
+        next(error);
     }
 };
 
@@ -77,7 +74,7 @@ export const postProduct = async (req, res) => {
  * @param {import("express").Response} res - Express response.
  * @returns {Promise<void>} Responds `200` with the updated product, or `404` if it does not exist.
  */
-export const putProduct = async (req, res) => {
+export const putProduct = async (req, res, next) => {
     try {
         const id = req.params.id;
         const queryProduct = await Product.findByIdAndUpdate(id, req.body.name, req.body.description, req.body.price);
@@ -87,13 +84,12 @@ export const putProduct = async (req, res) => {
                 data: queryProduct
             });
         } else {
-            res.status(404).json({
-                ok: false,
-                msg: `Nothing found with id: ${id}`
-            });
+            const error = new Error(`Nothing found with id: ${id}`);
+            error.status = 404;
+            throw error;
         }
     } catch (error) {
-        handleServerError(error, res);
+        next(error);
     }
 };
 
@@ -103,7 +99,7 @@ export const putProduct = async (req, res) => {
  * @param {import("express").Response} res - Express response.
  * @returns {Promise<void>} Responds `200` with the deleted product, or `404` if it does not exist.
  */
-export const deleteProduct = async (req, res) => {
+export const deleteProduct = async (req, res, next) => {
     try {
         const id = req.params.id;
         const queryProduct = await Product.findByIdAndDelete(id);
@@ -113,12 +109,11 @@ export const deleteProduct = async (req, res) => {
                 data: queryProduct
             });
         } else {
-            res.status(404).json({
-                ok: false,
-                msg: `Nothing found with id: ${id}`
-            });
+            const error = new Error(`Nothing found with id: ${id}`);
+            error.status = 404;
+            throw error;
         }
     } catch (error) {
-        handleServerError(error, res);
+        next(error);
     }
 };

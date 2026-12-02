@@ -1,4 +1,6 @@
 import { Router } from "express";
+import { param, body} from "express-validator";
+import { validateInputs } from "../middlewares/validate-inputs.js";
 import { getProducts, getProductById, postProduct, putProduct, deleteProduct } from "../controllers/controllers-product.js";
 
 const router = Router();
@@ -49,7 +51,11 @@ router.get("/products", getProducts);
  *       404: { $ref: "#/components/responses/NotFound" }
  *       500: { $ref: "#/components/responses/ServerError" }
  */
-router.get("/products/:id", getProductById);
+router.get("/products/:id", [
+    param("id", "id debe ser un numero entero.").isInt(),
+    validateInputs
+],
+getProductById);
 
 /**
  * @openapi
@@ -75,7 +81,13 @@ router.get("/products/:id", getProductById);
  *       409: { $ref: "#/components/responses/Conflict" }
  *       500: { $ref: "#/components/responses/ServerError" }
  */
-router.post("/products", postProduct);
+router.post("/products", [
+    body("name", "debes escribir el nombre del producto.").trim().notEmpty(),
+    body("description", "la descripcion debe ser texto.").optional().trim(),
+    body("price", "debes escribir un precio valido.").isFloat(),
+    validateInputs
+],
+postProduct);
 
 /**
  * @openapi
@@ -106,7 +118,14 @@ router.post("/products", postProduct);
  *       404: { $ref: "#/components/responses/NotFound" }
  *       500: { $ref: "#/components/responses/ServerError" }
  */
-router.put("/products/:id", putProduct);
+router.put("/products/:id", [
+    param("id", "id debe ser un numero entero.").isInt(),
+    body("name", "debes escribir el nombre del producto.").trim().notEmpty(),
+    body("description", "la descripcion debe ser texto.").optional().trim(),
+    body("price", "debes escribir un precio valido.").isFloat(),
+    validateInputs
+],
+putProduct);
 
 /**
  * @openapi
@@ -132,6 +151,10 @@ router.put("/products/:id", putProduct);
  *       404: { $ref: "#/components/responses/NotFound" }
  *       500: { $ref: "#/components/responses/ServerError" }
  */
-router.delete("/products/:id", deleteProduct);
+router.delete("/products/:id", [
+    param("id", "id debe ser un numero entero.").isInt(),
+    validateInputs
+],
+deleteProduct);
 
 export default router;

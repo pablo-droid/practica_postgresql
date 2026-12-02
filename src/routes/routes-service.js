@@ -1,4 +1,6 @@
 import { Router } from "express";
+import { param, body} from "express-validator";
+import { validateInputs } from "../middlewares/validate-inputs.js";
 import { getServices, getServiceById, postService, putService, deleteService } from "../controllers/controllers-service.js";
 
 const router = Router();
@@ -49,7 +51,11 @@ router.get("/services", getServices);
  *       404: { $ref: "#/components/responses/NotFound" }
  *       500: { $ref: "#/components/responses/ServerError" }
  */
-router.get("/services/:id", getServiceById);
+router.get("/services/:id", [
+    param("id", "id debe ser un numero entero.").isInt(),
+    validateInputs
+],
+getServiceById);
 
 /**
  * @openapi
@@ -75,7 +81,12 @@ router.get("/services/:id", getServiceById);
  *       409: { $ref: "#/components/responses/Conflict" }
  *       500: { $ref: "#/components/responses/ServerError" }
  */
-router.post("/services", postService);
+router.post("/services", [
+    body("name", "debes escribir el nombre del servicio.").trim().notEmpty(),
+    body("description", "debes escribir una descripcion.").trim().notEmpty(),
+    validateInputs
+],
+postService);
 
 /**
  * @openapi
@@ -106,7 +117,13 @@ router.post("/services", postService);
  *       404: { $ref: "#/components/responses/NotFound" }
  *       500: { $ref: "#/components/responses/ServerError" }
  */
-router.put("/services/:id", putService);
+router.put("/services/:id", [
+    param("id", "id debe ser un numero entero.").isInt(),
+    body("name", "debes escribir el nombre del servicio.").trim().notEmpty(),
+    body("description", "debes escribir una descripcion.").trim().notEmpty(),
+    validateInputs
+],
+putService);
 
 /**
  * @openapi
@@ -132,6 +149,10 @@ router.put("/services/:id", putService);
  *       404: { $ref: "#/components/responses/NotFound" }
  *       500: { $ref: "#/components/responses/ServerError" }
  */
-router.delete("/services/:id", deleteService);
+router.delete("/services/:id", [
+    param("id", "id debe ser un numero entero.").isInt(),
+    validateInputs
+],
+deleteService);
 
 export default router;

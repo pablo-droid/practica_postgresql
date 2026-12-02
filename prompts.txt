@@ -1,0 +1,3 @@
+in controllers-product.js, replace handleServerError and all invalid status codes with the new error-handler.js implementation. take controllers-service.js as an example.
+remove all instances of handleServerError, including imports and the file controllers-common.js.
+validate routes in routes-product.js taking routes-service as an example.
