@@ -24,6 +24,8 @@ DB_DATABASE=services_and_products
 DB_PASSWORD=123456
 DB_PORT=5432
 CORS_ORIGINS=http://localhost:3000,http://localhost:5173
+TOKEN_KEY= usa esto para generar una key: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+NODE_ENV=development/production
 ```
 
 `CORS_ORIGINS` es opcional: es una lista de origenes separados por coma autorizados

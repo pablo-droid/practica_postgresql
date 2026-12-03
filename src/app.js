@@ -7,6 +7,7 @@ import { corsOptions } from "./config/cors.config.js";
 import { API_VERSION, swaggerSpec } from "./config/swagger.config.js";
 import routerService from "./routes/routes-service.js";
 import routerProduct from "./routes/routes-product.js";
+import routerUser from "./routes/routes-user.js";
 import { errorHandler } from "./middlewares/error-handler.js";
 
 const app = express();
@@ -35,6 +36,7 @@ app.use(
 /* Versioned API: every resource lives under /api/<version>. */
 app.use(`/api/${API_VERSION}`, routerService);
 app.use(`/api/${API_VERSION}`, routerProduct);
+app.use(`/api/${API_VERSION}/auth`, routerUser);
 
 app.use(errorHandler);
 
