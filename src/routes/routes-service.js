@@ -1,6 +1,8 @@
 import { Router } from "express";
 import { param, body} from "express-validator";
 import { validateInputs } from "../middlewares/validate-inputs.js";
+import { validateJWT } from "../middlewares/validate-jwt.js";
+import { validateRole } from "../middlewares/validate-role.js";
 import { getServices, getServiceById, postService, putService, deleteService } from "../controllers/controllers-service.js";
 
 const router = Router();
@@ -82,6 +84,7 @@ getServiceById);
  *       500: { $ref: "#/components/responses/ServerError" }
  */
 router.post("/services", [
+    validateJWT,
     body("name", "debes escribir el nombre del servicio.").trim().notEmpty(),
     body("description", "debes escribir una descripcion.").trim().notEmpty(),
     validateInputs
@@ -118,6 +121,7 @@ postService);
  *       500: { $ref: "#/components/responses/ServerError" }
  */
 router.put("/services/:id", [
+    validateJWT,
     param("id", "id debe ser un numero entero.").isInt(),
     body("name", "debes escribir el nombre del servicio.").trim().notEmpty(),
     body("description", "debes escribir una descripcion.").trim().notEmpty(),
@@ -150,6 +154,8 @@ putService);
  *       500: { $ref: "#/components/responses/ServerError" }
  */
 router.delete("/services/:id", [
+    validateJWT,
+    validateRole("admin"),
     param("id", "id debe ser un numero entero.").isInt(),
     validateInputs
 ],

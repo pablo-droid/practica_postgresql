@@ -1,6 +1,8 @@
 import { Router } from "express";
 import { param, body} from "express-validator";
 import { validateInputs } from "../middlewares/validate-inputs.js";
+import { validateJWT } from "../middlewares/validate-jwt.js";
+import { validateRole } from "../middlewares/validate-role.js";
 import { getProducts, getProductById, postProduct, putProduct, deleteProduct } from "../controllers/controllers-product.js";
 
 const router = Router();
@@ -82,6 +84,7 @@ getProductById);
  *       500: { $ref: "#/components/responses/ServerError" }
  */
 router.post("/products", [
+    validateJWT,
     body("name", "debes escribir el nombre del producto.").trim().notEmpty(),
     body("description", "la descripcion debe ser texto.").optional().trim(),
     body("price", "debes escribir un precio valido.").isFloat(),
@@ -119,6 +122,7 @@ postProduct);
  *       500: { $ref: "#/components/responses/ServerError" }
  */
 router.put("/products/:id", [
+    validateJWT,
     param("id", "id debe ser un numero entero.").isInt(),
     body("name", "debes escribir el nombre del producto.").trim().notEmpty(),
     body("description", "la descripcion debe ser texto.").optional().trim(),
@@ -152,6 +156,8 @@ putProduct);
  *       500: { $ref: "#/components/responses/ServerError" }
  */
 router.delete("/products/:id", [
+    validateJWT,
+    validateRole("admin"),
     param("id", "id debe ser un numero entero.").isInt(),
     validateInputs
 ],

@@ -1,3 +1,4 @@
+import "dotenv/config";
 import jwt from "jsonwebtoken";
 
 export const makeJWT = (payload) => {
@@ -5,7 +6,7 @@ export const makeJWT = (payload) => {
         jwt.sign(
             payload,
             process.env.TOKEN_KEY,
-            {algorithm: "HS256", expiresIn: "2h"},
+            {algorithm: "HS256", expiresIn: "1h"},
             (error, token) => {
                 if (error) {
                     console.log(error);
@@ -23,6 +24,6 @@ export const sendTokenCookie = (res, token) => {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "strict",
-        maxAge: 2 * 60 * 60 * 1000
+        maxAge: 1 * 60 * 60 * 1000
     });
 };
