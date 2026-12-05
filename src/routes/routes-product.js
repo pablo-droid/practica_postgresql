@@ -3,6 +3,7 @@ import { param, body} from "express-validator";
 import { validateInputs } from "../middlewares/validate-inputs.js";
 import { validateJWT } from "../middlewares/validate-jwt.js";
 import { validateRole } from "../middlewares/validate-role.js";
+import { upload } from "../middlewares/upload.js";
 import { getProducts, getProductById, postProduct, putProduct, deleteProduct } from "../controllers/controllers-product.js";
 
 const router = Router();
@@ -85,6 +86,7 @@ getProductById);
  */
 router.post("/products", [
     validateJWT,
+    upload.single("image"),
     body("name", "debes escribir el nombre del producto.").trim().notEmpty(),
     body("description", "la descripcion debe ser texto.").optional().trim(),
     body("price", "debes escribir un precio valido.").isFloat(),
@@ -124,6 +126,7 @@ postProduct);
 router.put("/products/:id", [
     validateJWT,
     param("id", "id debe ser un numero entero.").isInt(),
+    upload.single("image"),
     body("name", "debes escribir el nombre del producto.").trim().notEmpty(),
     body("description", "la descripcion debe ser texto.").optional().trim(),
     body("price", "debes escribir un precio valido.").isFloat(),

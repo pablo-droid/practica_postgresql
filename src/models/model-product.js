@@ -53,13 +53,13 @@ export const Product = {
      * @returns {Promise<ProductRow>} The newly created product.
      * @throws {Error} If the database query fails.
      */
-    async create(name, description, price) {
+    async create(name, description, price, filename, originalname, mimetype, size) {
         try {
             const query =
-            `INSERT INTO products (name, description, price)
-            VALUES ($1, COALESCE($2, 'No hay descripcion.'), $3)
+            `INSERT INTO products (name, description, price, filename, originalname, mimetype, size)
+            VALUES ($1, COALESCE(NULLIF($2, ''), 'No hay descripcion.'), $3, $4, $5, $6, $7)
             RETURNING *;`;
-            const result = await pool.query(query, [name, description, price]);
+            const result = await pool.query(query, [name, description, price, filename, originalname, mimetype, size]);
             return result.rows[0];
         } catch (error) {
             throw error;
@@ -91,14 +91,20 @@ export const Product = {
      * @returns {Promise<ProductRow|undefined>} The updated product, or `undefined` if not found.
      * @throws {Error} If the database query fails.
      */
-    async findByIdAndUpdate(id, name, description, price) {
+    async findByIdAndUpdate(id, name, description, price, filename, originalname, mimetype, size) {
         try {
             const query = 
             `UPDATE products
-            SET name = $2, description = $3, price = $4
+            SET name = $2,
+            description = COALESCE($3, description),
+            price = $4,
+            filename = COALESCE($5, filename),
+            originalname = COALESCE($6, originalname),
+            mimetype = COALESCE($7, mimetype),
+            size = COALESCE($8, size)
             WHERE id = $1
             RETURNING *;`;
-            const result = await pool.query(query, [id, name, description, price]);
+            const result = await pool.query(query, [id, name, description, price, filename, originalname, mimetype, size]);
             return result.rows[0];
         } catch (error) {
             throw error;

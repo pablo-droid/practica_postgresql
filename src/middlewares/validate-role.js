@@ -8,7 +8,7 @@ export const validateRole = (...args) => {
         if (!args.includes(req.user.role)) {
             const error = new Error("You don't have authority.");
             error.status = 403;
-            next(error);
+            return next(error);
         }
 
         next();

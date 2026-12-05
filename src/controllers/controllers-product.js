@@ -1,4 +1,5 @@
 import { Product } from "../models/model-product.js";
+import { saveImage, deleteImage } from "../helpers/storage.js";
 
 /**
  * `GET /products` — lists every product.
@@ -50,20 +51,44 @@ export const getProductById = async (req, res, next) => {
  * @returns {Promise<void>} Responds `201` with the created product, or `409` if the name already exists.
  */
 export const postProduct = async (req, res, next) => {
+    let uploadedFilename = null;
     try {
-        const queryProduct = await Product.findOne(req.body.name);
+        const {name, description, price} = req.body;
+        const queryProduct = await Product.findOne(name);
         if (queryProduct) {
             const error = new Error("Product already exists.");
             error.status = 409;
             throw error;
-        } else {
-            const newProduct = await Product.create(req.body.name, req.body.description, req.body.price);
-            res.status(201).json({
-                ok: true,
-                data: newProduct
-            });
         }
+
+        let originalname = null;
+        let mimetype = null;
+        let size = null;
+
+        if (req.file) {
+            uploadedFilename = await saveImage(req.file);
+            originalname = req.file.originalname;
+            mimetype = req.file.mimetype;
+            size = req.file.size;
+        }
+
+        const newProduct = await Product.create(
+            name,
+            description,
+            price,
+            uploadedFilename,
+            originalname,
+            mimetype,
+            size
+        );
+        uploadedFilename = null;
+
+        res.status(201).json({
+            ok: true,
+            data: newProduct
+        });
     } catch (error) {
+        await deleteImage(uploadedFilename);
         next(error);
     }
 };
@@ -75,20 +100,59 @@ export const postProduct = async (req, res, next) => {
  * @returns {Promise<void>} Responds `200` with the updated product, or `404` if it does not exist.
  */
 export const putProduct = async (req, res, next) => {
+    let uploadedFilename = null;
     try {
         const id = req.params.id;
-        const queryProduct = await Product.findByIdAndUpdate(id, req.body.name, req.body.description, req.body.price);
-        if (queryProduct) {
-            res.status(200).json({
-                ok: true,
-                data: queryProduct
-            });
-        } else {
+        const existingProduct = await Product.findById(id);
+        if (!existingProduct) {
             const error = new Error(`Nothing found with id: ${id}`);
             error.status = 404;
             throw error;
         }
+
+        const {name, description, price} = req.body;
+
+        let originalname = null;
+        let mimetype = null;
+        let size = null;
+
+        if (req.file) {
+            uploadedFilename = await saveImage(req.file);
+            originalname = req.file.originalname;
+            mimetype = req.file.mimetype;
+            size = req.file.size;
+        }
+
+        const updatedProduct = await Product.findByIdAndUpdate(
+            id,
+            name,
+            description,
+            price,
+            uploadedFilename,
+            originalname,
+            mimetype,
+            size
+        );
+
+        if (!updatedProduct) {
+            const error = new Error(`Nothing found with id: ${id}`);
+            error.status = 404;
+            throw error;
+        }
+
+        const newFilename = uploadedFilename;
+        uploadedFilename = null;
+
+        if (newFilename && existingProduct.filename && newFilename !== existingProduct.filename) {
+            await deleteImage(existingProduct.filename);
+        }
+
+        res.status(200).json({
+            ok: true,
+            data: updatedProduct
+        });
     } catch (error) {
+        await deleteImage(uploadedFilename);
         next(error);
     }
 };
@@ -103,16 +167,18 @@ export const deleteProduct = async (req, res, next) => {
     try {
         const id = req.params.id;
         const queryProduct = await Product.findByIdAndDelete(id);
-        if (queryProduct) {
-            res.status(200).json({
-                ok: true,
-                data: queryProduct
-            });
-        } else {
+        if (!queryProduct) {
             const error = new Error(`Nothing found with id: ${id}`);
             error.status = 404;
             throw error;
         }
+
+        await deleteImage(queryProduct.filename);
+
+        res.status(200).json({
+            ok: true,
+            data: queryProduct
+        });
     } catch (error) {
         next(error);
     }

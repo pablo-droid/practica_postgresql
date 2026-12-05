@@ -9,6 +9,7 @@ import routerService from "./routes/routes-service.js";
 import routerProduct from "./routes/routes-product.js";
 import routerUser from "./routes/routes-user.js";
 import { errorHandler } from "./middlewares/error-handler.js";
+import { UPLOADS_DIR } from "./helpers/storage.js";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -20,6 +21,8 @@ app.use(cors(corsOptions));
 app.use(helmet());
 app.use(express.urlencoded());
 app.use(express.json());
+
+app.use("/uploads", express.static(UPLOADS_DIR));
 
 /* Interactive OpenAPI documentation. CSP is dropped only for these routes. */
 app.get("/api-docs.json", (req, res) => res.json(swaggerSpec));
