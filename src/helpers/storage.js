@@ -19,5 +19,7 @@ export const deleteImage = async (filename) => {
     }
     try {
         await fs.unlink(path.join(UPLOADS_DIR, filename));
-    } catch {}
+    } catch (error) {
+        console.log(error);
+    }
 };

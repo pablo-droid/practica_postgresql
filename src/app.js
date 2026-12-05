@@ -22,7 +22,7 @@ app.use(helmet());
 app.use(express.urlencoded());
 app.use(express.json());
 
-app.use("/uploads", express.static(UPLOADS_DIR));
+//app.use("/uploads", express.static(UPLOADS_DIR));
 
 /* Interactive OpenAPI documentation. CSP is dropped only for these routes. */
 app.get("/api-docs.json", (req, res) => res.json(swaggerSpec));

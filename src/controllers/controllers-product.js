@@ -1,5 +1,5 @@
 import { Product } from "../models/model-product.js";
-import { saveImage, deleteImage } from "../helpers/storage.js";
+import { uploadImage, deleteImage } from "../config/cloudinary.js";
 
 /**
  * `GET /products` — lists every product.
@@ -51,44 +51,34 @@ export const getProductById = async (req, res, next) => {
  * @returns {Promise<void>} Responds `201` with the created product, or `409` if the name already exists.
  */
 export const postProduct = async (req, res, next) => {
-    let uploadedFilename = null;
+    let uploadedImage = null;
     try {
         const {name, description, price} = req.body;
-        const queryProduct = await Product.findOne(name);
-        if (queryProduct) {
+        const existingProduct = await Product.findOne(name);
+        if (existingProduct) {
             const error = new Error("Product already exists.");
             error.status = 409;
             throw error;
         }
 
-        let originalname = null;
-        let mimetype = null;
-        let size = null;
-
-        if (req.file) {
-            uploadedFilename = await saveImage(req.file);
-            originalname = req.file.originalname;
-            mimetype = req.file.mimetype;
-            size = req.file.size;
-        }
+        uploadedImage = await uploadImage(req.file);
 
         const newProduct = await Product.create(
             name,
             description,
             price,
-            uploadedFilename,
-            originalname,
-            mimetype,
-            size
+            uploadedImage?.url ?? null,
+            uploadedImage?.publicId ?? null
         );
-        uploadedFilename = null;
 
         res.status(201).json({
             ok: true,
             data: newProduct
         });
     } catch (error) {
-        await deleteImage(uploadedFilename);
+        if (uploadedImage?.publicId) {
+            await deleteImage(uploadedImage.publicId);
+        }
         next(error);
     }
 };
@@ -100,7 +90,7 @@ export const postProduct = async (req, res, next) => {
  * @returns {Promise<void>} Responds `200` with the updated product, or `404` if it does not exist.
  */
 export const putProduct = async (req, res, next) => {
-    let uploadedFilename = null;
+    let uploadedImage = null;
     try {
         const id = req.params.id;
         const existingProduct = await Product.findById(id);
@@ -110,28 +100,16 @@ export const putProduct = async (req, res, next) => {
             throw error;
         }
 
+        uploadedImage = await uploadImage(req.file);
+
         const {name, description, price} = req.body;
-
-        let originalname = null;
-        let mimetype = null;
-        let size = null;
-
-        if (req.file) {
-            uploadedFilename = await saveImage(req.file);
-            originalname = req.file.originalname;
-            mimetype = req.file.mimetype;
-            size = req.file.size;
-        }
-
         const updatedProduct = await Product.findByIdAndUpdate(
             id,
             name,
             description,
             price,
-            uploadedFilename,
-            originalname,
-            mimetype,
-            size
+            uploadedImage?.url,
+            uploadedImage?.publicId
         );
 
         if (!updatedProduct) {
@@ -140,11 +118,8 @@ export const putProduct = async (req, res, next) => {
             throw error;
         }
 
-        const newFilename = uploadedFilename;
-        uploadedFilename = null;
-
-        if (newFilename && existingProduct.filename && newFilename !== existingProduct.filename) {
-            await deleteImage(existingProduct.filename);
+        if (uploadedImage && existingProduct.imagepublicid) {
+            await deleteImage(existingProduct.imagepublicid);
         }
 
         res.status(200).json({
@@ -152,7 +127,9 @@ export const putProduct = async (req, res, next) => {
             data: updatedProduct
         });
     } catch (error) {
-        await deleteImage(uploadedFilename);
+        if (uploadedImage?.publicId) {
+            await deleteImage(uploadedImage.publicId);
+        }
         next(error);
     }
 };
@@ -173,7 +150,7 @@ export const deleteProduct = async (req, res, next) => {
             throw error;
         }
 
-        await deleteImage(queryProduct.filename);
+        await deleteImage(queryProduct.imagepublicid);
 
         res.status(200).json({
             ok: true,

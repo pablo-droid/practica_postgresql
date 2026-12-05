@@ -53,13 +53,13 @@ export const Product = {
      * @returns {Promise<ProductRow>} The newly created product.
      * @throws {Error} If the database query fails.
      */
-    async create(name, description, price, filename, originalname, mimetype, size) {
+    async create(name, description, price, imageUrl, imagePublicId) {
         try {
             const query =
-            `INSERT INTO products (name, description, price, filename, originalname, mimetype, size)
-            VALUES ($1, COALESCE(NULLIF($2, ''), 'No hay descripcion.'), $3, $4, $5, $6, $7)
+            `INSERT INTO products (name, description, price, imageurl, imagepublicid)
+            VALUES ($1, COALESCE(NULLIF($2, ''), 'No hay descripcion.'), $3, $4, $5)
             RETURNING *;`;
-            const result = await pool.query(query, [name, description, price, filename, originalname, mimetype, size]);
+            const result = await pool.query(query, [name, description, price, imageUrl, imagePublicId]);
             return result.rows[0];
         } catch (error) {
             throw error;
@@ -91,20 +91,18 @@ export const Product = {
      * @returns {Promise<ProductRow|undefined>} The updated product, or `undefined` if not found.
      * @throws {Error} If the database query fails.
      */
-    async findByIdAndUpdate(id, name, description, price, filename, originalname, mimetype, size) {
+    async findByIdAndUpdate(id, name, description, price, imageUrl, imagePublicId) {
         try {
             const query = 
             `UPDATE products
             SET name = $2,
             description = COALESCE($3, description),
             price = $4,
-            filename = COALESCE($5, filename),
-            originalname = COALESCE($6, originalname),
-            mimetype = COALESCE($7, mimetype),
-            size = COALESCE($8, size)
+            imageurl = COALESCE($5, imageurl),
+            imagepublicid = COALESCE($6, imagepublicid)
             WHERE id = $1
             RETURNING *;`;
-            const result = await pool.query(query, [id, name, description, price, filename, originalname, mimetype, size]);
+            const result = await pool.query(query, [id, name, description, price, imageUrl, imagePublicId]);
             return result.rows[0];
         } catch (error) {
             throw error;
