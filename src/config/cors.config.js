@@ -17,4 +17,5 @@ const allowedOrigins = (process.env.CORS_ORIGINS ?? DEFAULT_ORIGINS.join(","))
  */
 export const corsOptions = {
     origin: allowedOrigins,
+    credentials: true,
 };

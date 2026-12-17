@@ -1,6 +1,6 @@
 import bcrypt from "bcrypt";
 import { User } from "../models/model-user.js";
-import { makeJWT, sendTokenCookie } from "../helpers/tokens.js";
+import { makeJWT, sendTokenCookie, clearTokenCookie } from "../helpers/tokens.js";
 
 export const createUser = async (req, res, next) => {
     try {
@@ -114,6 +114,18 @@ export const getUserProfile = async (req, res, next) => {
         res.status(200).json({
             ok: true,
             data
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const logoutUser = async (req, res, next) => {
+    try {
+        clearTokenCookie(res);
+
+        res.status(200).json({
+            ok: true
         });
     } catch (error) {
         next(error);

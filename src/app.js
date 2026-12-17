@@ -2,6 +2,7 @@ import express from "express";
 import "dotenv/config";
 import helmet from "helmet";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 import swaggerUi from "swagger-ui-express";
 import { corsOptions } from "./config/cors.config.js";
 import { API_VERSION, swaggerSpec } from "./config/swagger.config.js";
@@ -21,6 +22,7 @@ app.use(cors(corsOptions));
 app.use(helmet());
 app.use(express.urlencoded());
 app.use(express.json());
+app.use(cookieParser());
 
 //app.use("/uploads", express.static(UPLOADS_DIR));
 

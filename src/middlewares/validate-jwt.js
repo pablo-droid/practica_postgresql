@@ -2,7 +2,8 @@ import jwt from "jsonwebtoken";
 
 export const validateJWT = (req, res, next) => {
     const authorization = req.header("Authorization");
-    const token = authorization?.startsWith("Bearer ") ? authorization.split(" ")[1] : null;
+    const bearerToken = authorization?.startsWith("Bearer ") ? authorization.split(" ")[1] : null;
+    const token = req.cookies?.token || bearerToken;
     
     try {
         const payload = jwt.verify(token, process.env.TOKEN_KEY);

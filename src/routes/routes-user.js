@@ -3,7 +3,7 @@ import { body} from "express-validator";
 import { validateInputs } from "../middlewares/validate-inputs.js";
 import { validateJWT } from "../middlewares/validate-jwt.js";
 import { validateRole } from "../middlewares/validate-role.js";
-import { createUser, getUserProfile, loginUser, renewToken } from "../controllers/controllers-user.js";
+import { createUser, getUserProfile, loginUser, renewToken, logoutUser } from "../controllers/controllers-user.js";
 
 const router = Router();
 
@@ -32,5 +32,7 @@ router.get("/profile", [
     validateRole("admin")
 ],
 getUserProfile);
+
+router.post("/logout", logoutUser);
 
 export default router;
